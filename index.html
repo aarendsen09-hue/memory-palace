@@ -1,0 +1,60 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Memory Palace</title>
+  <link rel="stylesheet" href="style.css">
+  <!-- "defer" runs the script after the HTML has loaded, so it can find our elements. -->
+  <script src="script.js" defer></script>
+</head>
+<body>
+  <header>
+    <h1>Memory Palace</h1>
+    <nav>
+      <!-- Each data-screen value matches the id of a section below. -->
+      <button type="button" data-screen="home">Home</button>
+      <button type="button" data-screen="build">Build</button>
+      <button type="button" data-screen="quiz">Quiz</button>
+      <button type="button" data-screen="help">Help</button>
+    </nav>
+  </header>
+
+  <main>
+    <section id="home" class="screen">
+      <h2>Your palaces</h2>
+      <p>Your saved palaces will appear here.</p>
+    </section>
+
+    <section id="build" class="screen hidden">
+      <h2>Build a palace</h2>
+      <label for="photo-input">Choose a photo of a place you know well</label>
+      <input type="file" id="photo-input" accept="image/*">
+
+      <!-- script.js puts messages here. role="status" has screen readers announce them. -->
+      <p id="photo-message" role="status"></p>
+
+      <!-- Hidden until script.js gives it a picture to show. -->
+      <div class="photo-area">
+        <img id="photo" class="hidden" alt="Your memory palace photo">
+        <!-- script.js adds the numbered pins here. -->
+        <div id="pins"></div>
+      </div>
+
+      <div id="spot-controls" class="hidden">
+        <p id="spot-message" role="status"></p>
+        <button type="button" id="undo-spot">Undo last spot</button>
+      </div>
+    </section>
+
+    <section id="quiz" class="screen hidden">
+      <h2>Quiz yourself</h2>
+      <p>You'll see your empty photo here and recall each word.</p>
+    </section>
+    <section id="help" class="screen hidden">
+      <h2>User Help</h2>
+      <p>Click here if you need help!</p>
+    </section>
+  </main>
+</body>
+</html>

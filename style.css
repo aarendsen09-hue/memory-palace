@@ -1,0 +1,82 @@
+/* Include padding and borders when the browser measures an element's width. */
+* {
+  box-sizing: border-box;
+}
+
+body {
+  max-width: 700px;
+  margin: 0 auto;
+  padding: 1rem;
+  font-family: system-ui, sans-serif;
+  line-height: 1.5;
+  color: #222;
+  background: #fff;
+}
+
+nav {
+  display: flex;
+  gap: 0.5rem;
+}
+
+button {
+  padding: 0.6rem 1rem;
+  font: inherit;
+  color: inherit;
+  background: #eee;
+  border: 1px solid #767676;
+  border-radius: 6px;
+  cursor: pointer;
+}
+
+/* script.js puts aria-current on the button for the open screen. */
+button[aria-current="page"] {
+  color: #fff;
+  background: #24527a;
+}
+
+/* script.js adds and removes this class to hide and show things.
+   !important lets it win over id rules like #photo { display: block; }. */
+.hidden {
+  display: none !important;
+}
+
+#photo-input {
+  display: block;
+  margin-top: 0.5rem;
+  font: inherit;
+}
+
+/* Shrink wide photos to fit the page without stretching them. */
+#photo {
+  display: block;
+  max-width: 100%;
+  height: auto;
+  border-radius: 12px;
+}
+
+/* Pins are positioned relative to this box, which is the same size as the photo. */
+.photo-area {
+  position: relative;
+  width: fit-content;
+}
+
+/* script.js sets each pin's left and top as percentages. */
+.pin {
+  position: absolute;
+  /* Move the pin back by half its own size, so its center is on the tapped point. */
+  transform: translate(-50%, -50%);
+  width: 2rem;
+  height: 2rem;
+  line-height: calc(2rem - 4px);
+  text-align: center;
+  font-weight: bold;
+  color: #fff;
+  background: #24527a;
+  border: 2px solid #fff;
+  border-radius: 50%;
+}
+
+button:disabled {
+  opacity: 0.5;
+  cursor: default;
+}
