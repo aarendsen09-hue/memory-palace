@@ -170,14 +170,18 @@ function drawWordForms() {
     // A <fieldset> groups related boxes, and its <legend> is the group's title.
     const group = document.createElement("fieldset");
     const title = document.createElement("legend");
-    title.textContent = `Spot ${index + 1}`;
-
     const sentence = document.createElement("p");
     sentence.className = "sentence";
 
     // Every box in this group calls this when its text changes.
     function update() {
       sentence.textContent = makeSentence(spot);
+
+      // Turn the group green and add a tick when every box is filled in.
+      const complete = isComplete(spot);
+      group.classList.toggle("complete", complete);
+      title.textContent = complete ? `Spot ${index + 1} ✓` : `Spot ${index + 1}`;
+
       updateWordMessage();
     }
 
@@ -632,9 +636,23 @@ function showQuizPart(partId) {
   });
 }
 
-// List every saved palace with its last score.
+// Give a palace a number that decides its place in the list. Lowest goes first.
+function practiceOrder(palace) {
+  if (!palace.spots.some(isComplete)) {
+    return 2; // It can't be quizzed yet, so it goes at the bottom.
+  }
+  if (!palace.lastScore) {
+    return -1; // Never tried, so it goes at the top.
+  }
+  return palace.lastScore.right / palace.lastScore.total; // From 0 to 1.
+}
+
+// List every saved palace with its last score, the ones to practice most first.
 function drawQuizList() {
   const palaces = getPalaces();
+  // sort compares two palaces at a time. A negative answer puts a before b.
+  palaces.sort((a, b) => practiceOrder(a) - practiceOrder(b));
+
   quizList.innerHTML = "";
   pickerMessage.textContent =
     palaces.length > 0 ? "Choose a palace to practice." : "Build and save a palace first, then come back to quiz yourself.";
@@ -656,6 +674,7 @@ function drawQuizList() {
     quizButton.disabled = !canQuiz;
 
     const item = document.createElement("li");
+    item.classList.toggle("perfect", practiceOrder(palace) === 1); // 1 means 100%.
     item.append(text, quizButton);
     quizList.append(item);
   });
