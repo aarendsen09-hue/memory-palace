@@ -47,7 +47,8 @@ button[aria-current="page"] {
 }
 
 /* Shrink wide photos to fit the page without stretching them. */
-#photo {
+#photo,
+#quiz-photo {
   display: block;
   max-width: 100%;
   height: auto;
@@ -99,7 +100,8 @@ fieldset label {
 
 fieldset input,
 fieldset select,
-#palace-name {
+#palace-name,
+#answer {
   display: block;
   width: 100%;
   padding: 0.5rem;
@@ -138,4 +140,20 @@ fieldset select,
   flex: 1;
   min-width: 10rem;
   overflow-wrap: anywhere;
+}
+
+/* The one spot being asked about in the quiz. */
+.lit {
+  color: #222;
+  background: #ffd23f;
+  box-shadow: 0 0 0 6px rgb(255 210 63 / 50%);
+}
+
+#answer-form {
+  margin-top: 1rem;
+}
+
+#check-answer,
+#next-question {
+  margin-top: 0.5rem;
 }

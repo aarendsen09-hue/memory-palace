@@ -101,18 +101,23 @@ const undoButton = document.querySelector("#undo-spot");
 // 25% across the photo and 60% down it. The rest is filled in by the user (step 4).
 let spots = [];
 
+// Make a pin with this text on it, placed where the spot is.
+function createPin(spot, text) {
+  const pin = document.createElement("span");
+  pin.className = "pin";
+  pin.textContent = text;
+  pin.style.left = spot.x + "%";
+  pin.style.top = spot.y + "%";
+  return pin;
+}
+
 // Make the page match the spots array.
 function drawSpots() {
   // Remove the old pins, then make a new pin for every spot.
   pins.innerHTML = "";
 
   spots.forEach((spot, index) => {
-    const pin = document.createElement("span");
-    pin.className = "pin";
-    pin.textContent = index + 1; // Arrays count from 0, but people count from 1.
-    pin.style.left = spot.x + "%";
-    pin.style.top = spot.y + "%";
-    pins.append(pin);
+    pins.append(createPin(spot, index + 1)); // Arrays count from 0, but people count from 1.
   });
 
   if (spots.length < MAX_SPOTS) {
@@ -258,7 +263,7 @@ const templates = [
     name: "Action!",
     hints: ["Who or what? (for example, a purple octopus)", "Does what? (for example, skips merrily)"],
     write: (place, term, meaning, blank1, blank2) =>
-      `Next to the ${place}, ${blank1} ${blank2} under a sign that says "${term} means ${meaning}!"`,
+      `The ${place} explodes, and ${blank1} ${blank2} out of the smoke singing "${term} means ${meaning}!"`,
   },
 ];
 
@@ -461,6 +466,9 @@ function drawPalaceList() {
     const completeCount = palace.spots.filter(isComplete).length;
     text.textContent = `${palace.name} (${completeCount} of ${MAX_SPOTS} words)`;
 
+    const quizButton = createButton("Quiz", palace, () => startQuiz(palace));
+    quizButton.disabled = completeCount === 0; // There's nothing to ask about yet.
+
     const openButton = createButton("Open", palace, () => {
       if (okToLeave()) {
         // Read it from storage again, in case it was saved since this list was drawn.
@@ -471,7 +479,7 @@ function drawPalaceList() {
     const deleteButton = createButton("Delete", palace, () => deletePalace(palace));
 
     const item = document.createElement("li");
-    item.append(text, openButton, deleteButton);
+    item.append(text, quizButton, openButton, deleteButton);
     palaceList.append(item);
   });
 }
@@ -482,6 +490,107 @@ newButton.addEventListener("click", () => {
   if (okToLeave()) {
     clearBuildScreen();
     showScreen("build");
+  }
+});
+
+// ----- Step 7: quiz on the empty photo -----
+
+const quizMessage = document.querySelector("#quiz-message");
+const quizArea = document.querySelector("#quiz-area");
+const quizPhoto = document.querySelector("#quiz-photo");
+const quizPins = document.querySelector("#quiz-pins");
+const answerForm = document.querySelector("#answer-form");
+const answerInput = document.querySelector("#answer");
+const checkButton = document.querySelector("#check-answer");
+const feedback = document.querySelector("#feedback");
+const reveal = document.querySelector("#reveal");
+const quizSentence = document.querySelector("#quiz-sentence");
+const nextButton = document.querySelector("#next-question");
+
+// These two variables are all the quiz has to remember.
+let questions = []; // The spots to ask about, in a random order.
+let questionIndex = 0; // Which one we are on, counting from 0.
+
+// Return a new array with the same items in a random order.
+function shuffle(items) {
+  const shuffled = [...items]; // Copy it, so the original keeps its order.
+
+  // Go from the last item to the second, swapping each one with a random
+  // item at or before its own position.
+  for (let i = shuffled.length - 1; i > 0; i--) {
+    const j = Math.floor(Math.random() * (i + 1));
+    [shuffled[i], shuffled[j]] = [shuffled[j], shuffled[i]];
+  }
+  return shuffled;
+}
+
+function startQuiz(palace) {
+  questions = shuffle(palace.spots.filter(isComplete));
+  questionIndex = 0;
+  quizPhoto.src = palace.photo;
+  quizArea.classList.remove("hidden");
+  showScreen("quiz");
+  showQuestion();
+}
+
+function showQuestion() {
+  quizMessage.textContent = `Question ${questionIndex + 1} of ${questions.length}`;
+
+  // Only the spot we are asking about gets a pin.
+  const pin = createPin(questions[questionIndex], "?");
+  pin.classList.add("lit");
+  quizPins.innerHTML = "";
+  quizPins.append(pin);
+
+  // Clear away the last answer.
+  answerInput.value = "";
+  answerInput.disabled = false;
+  checkButton.disabled = false;
+  feedback.textContent = "";
+  reveal.classList.add("hidden");
+  answerInput.focus();
+}
+
+// Ignore capital letters and extra spaces. / +/g finds every run of spaces.
+function tidy(text) {
+  return text.trim().toLowerCase().replace(/ +/g, " ");
+}
+
+// A form's "submit" event covers both clicking Check and pressing Enter.
+answerForm.addEventListener("submit", (event) => {
+  // Browsers normally reload the page when a form is submitted. Stop that.
+  event.preventDefault();
+
+  const answer = tidy(answerInput.value);
+  if (answer === "") {
+    feedback.textContent = "Type a guess first, even if you're not sure.";
+    return;
+  }
+
+  const spot = questions[questionIndex];
+  if (answer === tidy(spot.term)) {
+    feedback.textContent = "GOOOOOD JOB!!";
+  } else {
+    feedback.textContent = `NOOOO. The word was "${spot.term.trim()}".`;
+  }
+
+  // Lock the answer, then show the sentence and the Next button.
+  answerInput.disabled = true;
+  checkButton.disabled = true;
+  quizSentence.textContent = makeSentence(spot);
+  const isLast = questionIndex === questions.length - 1;
+  nextButton.textContent = isLast ? "Finish" : "Next";
+  reveal.classList.remove("hidden");
+  nextButton.focus(); // So pressing Enter again moves on.
+});
+
+nextButton.addEventListener("click", () => {
+  questionIndex++;
+  if (questionIndex < questions.length) {
+    showQuestion();
+  } else {
+    quizArea.classList.add("hidden");
+    quizMessage.textContent = "Quiz finished! To go again, click Quiz next to a palace on the Home screen.";
   }
 });
 

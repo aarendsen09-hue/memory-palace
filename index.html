@@ -60,7 +60,28 @@
 
     <section id="quiz" class="screen hidden">
       <h2>Quiz yourself</h2>
-      <p>You'll see your empty photo here and recall each word.</p>
+      <p id="quiz-message" role="status">To start, click Quiz next to a palace on the Home screen.</p>
+
+      <div id="quiz-area" class="hidden">
+        <div class="photo-area">
+          <img id="quiz-photo" alt="Your memory palace photo, with one spot lit up">
+          <div id="quiz-pins"></div>
+        </div>
+
+        <form id="answer-form">
+          <label for="answer">Which word did you put at the lit-up spot?</label>
+          <input type="text" id="answer" autocomplete="off" autocapitalize="off" spellcheck="false">
+          <button type="submit" id="check-answer">Check</button>
+        </form>
+
+        <p id="feedback" role="status"></p>
+
+        <!-- Shown after each answer. -->
+        <div id="reveal" class="hidden">
+          <p id="quiz-sentence" class="sentence"></p>
+          <button type="button" id="next-question">Next</button>
+        </div>
+      </div>
     </section>
     <section id="help" class="screen hidden">
       <h2>User Help</h2>
