@@ -242,6 +242,12 @@ const templates = [
     write: (place, term, meaning, blank1, blank2) =>
       `Next to the ${place}, ${blank1} is selling ${blank2} under a sign that says "${term} means ${meaning}!"`,
   },
+  {
+    name: "Action!",
+    hints: ["Who or what? (for example, a purple octopus)", "Does what? (for example, skips merrily)"],
+    write: (place, term, meaning, blank1, blank2) =>
+      `Next to the ${place}, ${blank1} ${blank2} under a sign that says "${term} means ${meaning}!"`,
+  },
 ];
 
 // Turn one spot's data into its finished sentence.
