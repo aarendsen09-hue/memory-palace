@@ -88,8 +88,8 @@ const spotControls = document.querySelector("#spot-controls");
 const spotMessage = document.querySelector("#spot-message");
 const undoButton = document.querySelector("#undo-spot");
 
-// Our list of spots. Each one is an object like { x: 25, y: 60 },
-// meaning 25% across the photo and 60% down it.
+// Our list of spots. Each one is an object. x: 25, y: 60 means
+// 25% across the photo and 60% down it. The rest is filled in by the user (step 4).
 let spots = [];
 
 // Make the page match the spots array.
@@ -113,6 +113,7 @@ function drawSpots() {
   }
 
   undoButton.disabled = spots.length === 0;
+  drawWordForms();
 }
 
 photo.addEventListener("click", (event) => {
@@ -125,6 +126,9 @@ photo.addEventListener("click", (event) => {
   spots.push({
     x: (event.offsetX / photo.clientWidth) * 100,
     y: (event.offsetY / photo.clientHeight) * 100,
+    place: "",
+    term: "",
+    meaning: "",
   });
   drawSpots();
 });
@@ -134,4 +138,69 @@ undoButton.addEventListener("click", () => {
   drawSpots();
 });
 
+// ----- Step 4: a term, meaning and place for each spot -----
+
+const wordForms = document.querySelector("#word-forms");
+const wordMessage = document.querySelector("#word-message");
+
+// Make one group of text boxes for every spot.
+function drawWordForms() {
+  wordForms.innerHTML = "";
+
+  spots.forEach((spot, index) => {
+    // A <fieldset> groups related boxes, and its <legend> is the group's title.
+    const group = document.createElement("fieldset");
+    const title = document.createElement("legend");
+    title.textContent = `Spot ${index + 1}`;
+
+    group.append(
+      title,
+      createTextBox(spot, "place", "What is at this spot? (for example, lamp)"),
+      createTextBox(spot, "term", "Word to learn"),
+      createTextBox(spot, "meaning", "What it means")
+    );
+    wordForms.append(group);
+  });
+
+  updateWordMessage();
+}
+
+// Make one labelled text box. key is the property it fills in: "place",
+// "term" or "meaning".
+function createTextBox(spot, key, labelText) {
+  const label = document.createElement("label");
+  label.textContent = labelText;
+
+  const input = document.createElement("input");
+  input.type = "text";
+  input.autocomplete = "off";
+  // Start with whatever is already saved in the spot.
+  // spot[key] means spot.term when key is "term".
+  input.value = spot[key];
+
+  // "input" fires on every change to the text. We only update the data here.
+  // Redrawing would replace this box while the user is typing in it.
+  input.addEventListener("input", () => {
+    spot[key] = input.value;
+    updateWordMessage();
+  });
+
+  // Putting the box inside its label connects the two.
+  label.append(input);
+  return label;
+}
+
+// A spot is complete when all three boxes have text. trim() removes spaces
+// from the ends, so a box with only spaces counts as empty.
+function isComplete(spot) {
+  return spot.place.trim() !== "" && spot.term.trim() !== "" && spot.meaning.trim() !== "";
+}
+
+function updateWordMessage() {
+  // filter makes a new array with only the spots that pass the test.
+  const completeCount = spots.filter(isComplete).length;
+  wordMessage.textContent = `${completeCount} of ${MAX_SPOTS} words filled in.`;
+}
+
+// Draw everything once when the page loads.
 drawSpots();

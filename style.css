@@ -80,3 +80,26 @@ button:disabled {
   opacity: 0.5;
   cursor: default;
 }
+
+fieldset {
+  margin: 0 0 1rem;
+  padding: 0.5rem 1rem 1rem;
+  border: 1px solid #767676;
+  border-radius: 6px;
+}
+
+legend {
+  font-weight: bold;
+}
+
+fieldset label {
+  display: block;
+  margin-top: 0.5rem;
+}
+
+fieldset input {
+  display: block;
+  width: 100%;
+  padding: 0.5rem;
+  font: inherit;
+}
