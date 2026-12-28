@@ -34,6 +34,7 @@ h1 {
 
 nav {
   display: flex;
+  flex-wrap: wrap;
   gap: 0.5rem;
 }
 
@@ -231,4 +232,76 @@ li + li {
 /* The rows in the palace lists have their own spacing. */
 .palace-list li + li {
   margin-top: 0;
+}
+
+/* ----- Step 11: keyboard and phone polish ----- */
+
+/* A clear outline around whatever the keyboard is on.
+   :focus-visible leaves it out for most mouse clicks and taps. */
+:focus-visible {
+  outline: 3px solid var(--text);
+  outline-offset: 2px;
+}
+
+/* script.js moves the focus to these, but they aren't controls, so no outline. */
+h2:focus,
+#score-message:focus {
+  outline: none;
+}
+
+/* The ring and its hint only appear while the photo has the keyboard focus.
+   #photo:focus-visible ~ #cursor means "a #cursor that comes after that #photo". */
+#cursor,
+#keyboard-hint {
+  display: none;
+}
+
+#photo:focus-visible ~ #cursor {
+  display: block;
+  position: absolute;
+  z-index: 1;
+  transform: translate(-50%, -50%);
+  width: 2.75rem;
+  height: 2.75rem;
+  border: 4px solid var(--yellow);
+  border-radius: 50%;
+  box-shadow: 0 0 0 2px var(--text), inset 0 0 0 2px var(--text);
+  pointer-events: none;
+}
+
+.photo-area:has(#photo:focus-visible) + #keyboard-hint {
+  display: block;
+}
+
+/* Stop phones from zooming in when someone taps twice quickly. */
+#photo {
+  touch-action: manipulation;
+}
+
+/* Keep tall photos short enough to see the answer box as well. */
+#quiz-photo {
+  max-height: 45vh;
+}
+
+#photo-input::file-selector-button {
+  margin-right: 0.75rem;
+  padding: 0.6rem 1rem;
+  font: inherit;
+  color: inherit;
+  background: var(--coral-light);
+  border: 1px solid var(--coral-border);
+  border-radius: 6px;
+  cursor: pointer;
+}
+
+/* These rules only apply on screens up to 480px wide, such as phones. */
+@media (max-width: 480px) {
+  /* On Home, give the name its own line so the three buttons fit below it. */
+  #palace-list span {
+    flex-basis: 100%;
+  }
+
+  #palace-list button {
+    flex: 1;
+  }
 }

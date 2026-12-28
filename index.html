@@ -21,8 +21,9 @@
   </header>
 
   <main>
+    <!-- tabindex="-1" lets script.js move the keyboard focus to a heading. -->
     <section id="home" class="screen">
-      <h2>Your palaces</h2>
+      <h2 tabindex="-1">Your palaces</h2>
       <button type="button" id="new-palace">New palace</button>
       <p id="no-palaces">You haven't saved any palaces yet.</p>
       <!-- script.js adds one list item here for each saved palace. -->
@@ -30,7 +31,7 @@
     </section>
 
     <section id="build" class="screen hidden">
-      <h2>Build a palace</h2>
+      <h2 tabindex="-1">Build a palace</h2>
 
       <!-- script.js hides this once a palace has been saved. -->
       <div id="first-tips" class="tips">
@@ -52,10 +53,15 @@
 
       <!-- Hidden until script.js gives it a picture to show. -->
       <div class="photo-area">
-        <img id="photo" class="hidden" alt="Your memory palace photo">
+        <!-- tabindex="0" lets people reach the photo with the Tab key. -->
+        <img id="photo" class="hidden" alt="Your memory palace photo" tabindex="0" aria-describedby="keyboard-hint">
+        <!-- The ring that shows where a keyboard user is about to place a spot. -->
+        <div id="cursor"></div>
         <!-- script.js adds the numbered pins here. -->
         <div id="pins"></div>
       </div>
+
+      <p id="keyboard-hint">Use the arrow keys to move the ring and Enter to place a spot. Hold Shift for smaller steps.</p>
 
       <div id="spot-controls" class="hidden">
         <p id="spot-message" role="status"></p>
@@ -73,7 +79,7 @@
     </section>
 
     <section id="quiz" class="screen hidden">
-      <h2>Quiz yourself</h2>
+      <h2 tabindex="-1">Quiz yourself</h2>
 
       <!-- The Quiz screen has three parts. script.js shows one at a time. -->
 
@@ -110,7 +116,7 @@
 
       <!-- Part 3: see how you did. -->
       <div id="quiz-results" class="quiz-part hidden">
-        <p id="score-message" role="status"></p>
+        <p id="score-message" role="status" tabindex="-1"></p>
         <div id="missed-area">
           <h3>Words to practice</h3>
           <!-- script.js adds the sentence for each missed word here. -->
@@ -122,7 +128,7 @@
       </div>
     </section>
     <section id="help" class="screen hidden">
-      <h2>User Help</h2>
+      <h2 tabindex="-1">User Help</h2>
       <p>A memory palace is a place you know well, with something to remember at each spot. To remember it all, you picture the place and look around.</p>
 
       <h3>How to build one</h3>

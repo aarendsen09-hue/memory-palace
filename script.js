@@ -18,6 +18,15 @@ function showScreen(screenId) {
       button.removeAttribute("aria-current");
     }
   });
+
+  window.scrollTo(0, 0); // Start each screen at the top.
+}
+
+// Show a screen and move the keyboard focus to its heading. We need this when
+// the button that was pressed disappears, or keyboard users would lose their place.
+function goToScreen(screenId) {
+  showScreen(screenId);
+  document.querySelector(`#${screenId} h2`).focus();
 }
 
 // When a button is clicked, show the screen named in its data-screen attribute.
@@ -133,16 +142,15 @@ function drawSpots() {
   drawWordForms();
 }
 
-photo.addEventListener("click", (event) => {
+// Add an empty spot. x and y are percentages.
+function addSpot(x, y) {
   if (spots.length >= MAX_SPOTS) {
     return;
   }
 
-  // offsetX and offsetY are the tap's distance in pixels from the photo's
-  // top-left corner. Dividing by the photo's size turns them into percentages.
   spots.push({
-    x: (event.offsetX / photo.clientWidth) * 100,
-    y: (event.offsetY / photo.clientHeight) * 100,
+    x: x,
+    y: y,
     place: "",
     term: "",
     meaning: "",
@@ -150,11 +158,20 @@ photo.addEventListener("click", (event) => {
     blanks: ["", ""],
   });
   drawSpots();
+}
+
+photo.addEventListener("click", (event) => {
+  // offsetX and offsetY are the tap's distance in pixels from the photo's
+  // top-left corner. Dividing by the photo's size turns them into percentages.
+  addSpot((event.offsetX / photo.clientWidth) * 100, (event.offsetY / photo.clientHeight) * 100);
 });
 
 undoButton.addEventListener("click", () => {
   spots.pop(); // Remove the last spot from the array.
   drawSpots();
+  if (spots.length === 0) {
+    photo.focus(); // The Undo button is now turned off, so it can't keep the focus.
+  }
 });
 
 // ----- Step 4: a term, meaning and place for each spot -----
@@ -451,6 +468,7 @@ function deletePalace(palace) {
     clearBuildScreen();
   }
   drawPalaceList();
+  newButton.focus(); // The Delete button is gone, so move the focus somewhere useful.
 }
 
 function createButton(text, palace, onClick) {
@@ -482,7 +500,7 @@ function drawPalaceList() {
       if (okToLeave()) {
         // Read it from storage again, in case it was saved since this list was drawn.
         fillBuildScreen(getPalaces().find((item) => item.id === palace.id));
-        showScreen("build");
+        goToScreen("build");
       }
     });
     const deleteButton = createButton("Delete", palace, () => deletePalace(palace));
@@ -501,7 +519,7 @@ nameInput.addEventListener("input", updateWordMessage);
 newButton.addEventListener("click", () => {
   if (okToLeave()) {
     clearBuildScreen();
-    showScreen("build");
+    goToScreen("build");
   }
 });
 
@@ -571,7 +589,12 @@ function showQuestion() {
   checkButton.disabled = false;
   feedback.textContent = "";
   reveal.classList.add("hidden");
-  answerInput.focus();
+
+  // On a touch screen, focusing the box would open the keyboard over the photo.
+  // "pointer: fine" means the person has a mouse or trackpad.
+  if (window.matchMedia("(pointer: fine)").matches) {
+    answerInput.focus();
+  }
 }
 
 // Ignore capital letters and extra spaces. / +/g finds every run of spaces.
@@ -702,6 +725,7 @@ function finishRound() {
   missedArea.classList.toggle("hidden", missed.length === 0);
 
   showQuizPart("quiz-results");
+  scoreMessage.focus();
 }
 
 // Store the score inside the saved palace.
@@ -728,8 +752,13 @@ retryButton.addEventListener("click", () => {
   startRound(missed);
 });
 againButton.addEventListener("click", () => startQuiz(quizPalace));
-backButton.addEventListener("click", () => showQuizPart("quiz-picker"));
-stopButton.addEventListener("click", () => showQuizPart("quiz-picker"));
+// Go back to the list of palaces.
+function showPicker() {
+  showQuizPart("quiz-picker");
+  goToScreen("quiz");
+}
+backButton.addEventListener("click", showPicker);
+stopButton.addEventListener("click", showPicker);
 
 // ----- Step 10: help for beginners -----
 // The guide itself is in index.html, because it never changes.
@@ -737,7 +766,52 @@ stopButton.addEventListener("click", () => showQuizPart("quiz-picker"));
 const firstTips = document.querySelector("#first-tips");
 const helpButton = document.querySelector("#open-help");
 
-helpButton.addEventListener("click", () => showScreen("help"));
+helpButton.addEventListener("click", () => goToScreen("help"));
+
+// ----- Step 11: place spots with the keyboard -----
+
+const cursor = document.querySelector("#cursor");
+
+// Where the ring is, as percentages. It starts in the middle.
+let cursorX = 50;
+let cursorY = 50;
+
+function drawCursor() {
+  cursor.style.left = cursorX + "%";
+  cursor.style.top = cursorY + "%";
+}
+
+// "keydown" only reaches the photo while the photo has the keyboard focus.
+photo.addEventListener("keydown", (event) => {
+  const step = event.shiftKey ? 1 : 5;
+
+  if (event.key === "ArrowLeft") {
+    cursorX -= step;
+  } else if (event.key === "ArrowRight") {
+    cursorX += step;
+  } else if (event.key === "ArrowUp") {
+    cursorY -= step;
+  } else if (event.key === "ArrowDown") {
+    cursorY += step;
+  } else if (event.key === "Enter" || event.key === " ") {
+    // Don't put two spots in exactly the same place.
+    const taken = spots.some((spot) => spot.x === cursorX && spot.y === cursorY);
+    if (!taken) {
+      addSpot(cursorX, cursorY);
+    }
+  } else {
+    return; // Leave every other key alone, so Tab still works.
+  }
+
+  event.preventDefault(); // Stop the arrow keys and space bar from scrolling the page.
+
+  // Keep the ring on the photo, between 0% and 100%.
+  cursorX = Math.min(100, Math.max(0, cursorX));
+  cursorY = Math.min(100, Math.max(0, cursorY));
+  drawCursor();
+});
+
+drawCursor();
 
 // Draw everything once when the page loads.
 drawSpots();
