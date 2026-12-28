@@ -26,7 +26,7 @@
       <button type="button" id="new-palace">New palace</button>
       <p id="no-palaces">You haven't saved any palaces yet.</p>
       <!-- script.js adds one list item here for each saved palace. -->
-      <ul id="palace-list"></ul>
+      <ul id="palace-list" class="palace-list"></ul>
     </section>
 
     <section id="build" class="screen hidden">
@@ -60,9 +60,18 @@
 
     <section id="quiz" class="screen hidden">
       <h2>Quiz yourself</h2>
-      <p id="quiz-message" role="status">To start, click Quiz next to a palace on the Home screen.</p>
 
-      <div id="quiz-area" class="hidden">
+      <!-- The Quiz screen has three parts. script.js shows one at a time. -->
+
+      <!-- Part 1: choose a palace. -->
+      <div id="quiz-picker" class="quiz-part">
+        <p id="quiz-picker-message"></p>
+        <ul id="quiz-list" class="palace-list"></ul>
+      </div>
+
+      <!-- Part 2: answer the questions. -->
+      <div id="quiz-area" class="quiz-part hidden">
+        <p id="quiz-message" role="status"></p>
         <div class="photo-area">
           <img id="quiz-photo" alt="Your memory palace photo, with one spot lit up">
           <div id="quiz-pins"></div>
@@ -81,6 +90,21 @@
           <p id="quiz-sentence" class="sentence"></p>
           <button type="button" id="next-question">Next</button>
         </div>
+
+        <button type="button" id="stop-quiz">Stop quiz</button>
+      </div>
+
+      <!-- Part 3: see how you did. -->
+      <div id="quiz-results" class="quiz-part hidden">
+        <p id="score-message" role="status"></p>
+        <div id="missed-area">
+          <h3>Words to practice</h3>
+          <!-- script.js adds the sentence for each missed word here. -->
+          <div id="missed-list"></div>
+          <button type="button" id="retry-missed">Retry missed words</button>
+        </div>
+        <button type="button" id="quiz-again">Quiz all words again</button>
+        <button type="button" id="back-to-picker">Choose another palace</button>
       </div>
     </section>
     <section id="help" class="screen hidden">

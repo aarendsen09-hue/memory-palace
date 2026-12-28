@@ -90,7 +90,8 @@ photo.addEventListener("load", () => {
 
 // ----- Step 3: tap to place spots -----
 
-const MAX_SPOTS = 5;
+const MAX_SPOTS = 20;
+const SUGGESTED_SPOTS = 5; // A good number for a first palace.
 
 const pins = document.querySelector("#pins");
 const spotControls = document.querySelector("#spot-controls");
@@ -120,8 +121,10 @@ function drawSpots() {
     pins.append(createPin(spot, index + 1)); // Arrays count from 0, but people count from 1.
   });
 
-  if (spots.length < MAX_SPOTS) {
-    spotMessage.textContent = `Tap the photo to place a spot. ${spots.length} of ${MAX_SPOTS} placed.`;
+  if (spots.length === 0) {
+    spotMessage.textContent = `Tap the photo to place your first spot. ${SUGGESTED_SPOTS} is a good number to start with, and you can add up to ${MAX_SPOTS}.`;
+  } else if (spots.length < MAX_SPOTS) {
+    spotMessage.textContent = `Spots placed: ${spots.length}. Tap the photo to add more, up to ${MAX_SPOTS}.`;
   } else {
     spotMessage.textContent = `All ${MAX_SPOTS} spots are placed!`;
   }
@@ -229,7 +232,7 @@ function isComplete(spot) {
 function updateWordMessage() {
   // filter makes a new array with only the spots that pass the test.
   const completeCount = spots.filter(isComplete).length;
-  wordMessage.textContent = `${completeCount} of ${MAX_SPOTS} words filled in.`;
+  wordMessage.textContent = `${completeCount} of ${spots.length} words filled in.`;
 
   // Something has changed, so an old "Saved" message is no longer true.
   saveMessage.textContent = "";
@@ -378,6 +381,7 @@ function savePalace() {
   if (index === -1) {
     palaces.push(palace);
   } else {
+    palace.lastScore = palaces[index].lastScore; // Keep the quiz score (step 8).
     palaces[index] = palace;
   }
 
@@ -464,7 +468,7 @@ function drawPalaceList() {
   palaces.forEach((palace) => {
     const text = document.createElement("span");
     const completeCount = palace.spots.filter(isComplete).length;
-    text.textContent = `${palace.name} (${completeCount} of ${MAX_SPOTS} words)`;
+    text.textContent = `${palace.name} (${completeCount} of ${palace.spots.length} words)`;
 
     const quizButton = createButton("Quiz", palace, () => startQuiz(palace));
     quizButton.disabled = completeCount === 0; // There's nothing to ask about yet.
@@ -482,6 +486,9 @@ function drawPalaceList() {
     item.append(text, quizButton, openButton, deleteButton);
     palaceList.append(item);
   });
+
+  // The Quiz screen lists the same palaces, so keep it up to date too.
+  drawQuizList();
 }
 
 saveButton.addEventListener("click", savePalace);
@@ -496,7 +503,6 @@ newButton.addEventListener("click", () => {
 // ----- Step 7: quiz on the empty photo -----
 
 const quizMessage = document.querySelector("#quiz-message");
-const quizArea = document.querySelector("#quiz-area");
 const quizPhoto = document.querySelector("#quiz-photo");
 const quizPins = document.querySelector("#quiz-pins");
 const answerForm = document.querySelector("#answer-form");
@@ -507,9 +513,12 @@ const reveal = document.querySelector("#reveal");
 const quizSentence = document.querySelector("#quiz-sentence");
 const nextButton = document.querySelector("#next-question");
 
-// These two variables are all the quiz has to remember.
+// These variables are all the quiz has to remember.
+let quizPalace = null; // The palace being quizzed.
 let questions = []; // The spots to ask about, in a random order.
 let questionIndex = 0; // Which one we are on, counting from 0.
+let missed = []; // The spots answered wrong in this round.
+let isRetry = false; // True when only asking the missed words again.
 
 // Return a new array with the same items in a random order.
 function shuffle(items) {
@@ -524,12 +533,21 @@ function shuffle(items) {
   return shuffled;
 }
 
+// Quiz every finished word in a palace.
 function startQuiz(palace) {
-  questions = shuffle(palace.spots.filter(isComplete));
-  questionIndex = 0;
+  quizPalace = palace;
   quizPhoto.src = palace.photo;
-  quizArea.classList.remove("hidden");
+  isRetry = false;
   showScreen("quiz");
+  startRound(palace.spots.filter(isComplete));
+}
+
+// Ask about these spots. A full quiz and a retry both use this.
+function startRound(spotsToAsk) {
+  questions = shuffle(spotsToAsk);
+  questionIndex = 0;
+  missed = [];
+  showQuizPart("quiz-area");
   showQuestion();
 }
 
@@ -572,6 +590,7 @@ answerForm.addEventListener("submit", (event) => {
     feedback.textContent = "GOOOOOD JOB!!";
   } else {
     feedback.textContent = `NOOOO. The word was "${spot.term.trim()}".`;
+    missed.push(spot);
   }
 
   // Lock the answer, then show the sentence and the Next button.
@@ -589,10 +608,108 @@ nextButton.addEventListener("click", () => {
   if (questionIndex < questions.length) {
     showQuestion();
   } else {
-    quizArea.classList.add("hidden");
-    quizMessage.textContent = "Quiz finished! To go again, click Quiz next to a palace on the Home screen.";
+    finishRound();
   }
 });
+
+// ----- Step 8: scores and retrying missed words -----
+
+const quizParts = document.querySelectorAll(".quiz-part");
+const pickerMessage = document.querySelector("#quiz-picker-message");
+const quizList = document.querySelector("#quiz-list");
+const stopButton = document.querySelector("#stop-quiz");
+const scoreMessage = document.querySelector("#score-message");
+const missedArea = document.querySelector("#missed-area");
+const missedList = document.querySelector("#missed-list");
+const retryButton = document.querySelector("#retry-missed");
+const againButton = document.querySelector("#quiz-again");
+const backButton = document.querySelector("#back-to-picker");
+
+// Show one part of the Quiz screen. This is the same trick as showScreen.
+function showQuizPart(partId) {
+  quizParts.forEach((part) => {
+    part.classList.toggle("hidden", part.id !== partId);
+  });
+}
+
+// List every saved palace with its last score.
+function drawQuizList() {
+  const palaces = getPalaces();
+  quizList.innerHTML = "";
+  pickerMessage.textContent =
+    palaces.length > 0 ? "Choose a palace to practice." : "Build and save a palace first, then come back to quiz yourself.";
+
+  palaces.forEach((palace) => {
+    const canQuiz = palace.spots.some(isComplete); // Is at least one word finished?
+
+    let scoreText = "not tried yet";
+    if (palace.lastScore) {
+      scoreText = `last score: ${palace.lastScore.right} of ${palace.lastScore.total}`;
+    } else if (!canQuiz) {
+      scoreText = "no finished words yet";
+    }
+
+    const text = document.createElement("span");
+    text.textContent = `${palace.name} (${scoreText})`;
+
+    const quizButton = createButton("Quiz", palace, () => startQuiz(palace));
+    quizButton.disabled = !canQuiz;
+
+    const item = document.createElement("li");
+    item.append(text, quizButton);
+    quizList.append(item);
+  });
+}
+
+function finishRound() {
+  const total = questions.length;
+  const right = total - missed.length;
+  scoreMessage.textContent = `You got ${right} of ${total} right.`;
+
+  // A retry only covers some of the words, so it doesn't change the saved score.
+  if (!isRetry) {
+    saveScore(right, total);
+  }
+
+  // Show the sentence for every missed word, to help it stick.
+  missedList.innerHTML = "";
+  missed.forEach((spot) => {
+    const sentence = document.createElement("p");
+    sentence.className = "sentence";
+    sentence.textContent = makeSentence(spot);
+    missedList.append(sentence);
+  });
+  missedArea.classList.toggle("hidden", missed.length === 0);
+
+  showQuizPart("quiz-results");
+}
+
+// Store the score inside the saved palace.
+function saveScore(right, total) {
+  const palaces = getPalaces();
+  const palace = palaces.find((item) => item.id === quizPalace.id);
+
+  // The palace may have been deleted during the quiz.
+  if (!palace) {
+    return;
+  }
+
+  palace.lastScore = { right: right, total: total };
+  try {
+    storePalaces(palaces);
+  } catch (error) {
+    scoreMessage.textContent += " Your score couldn't be saved because storage is full.";
+  }
+  drawPalaceList();
+}
+
+retryButton.addEventListener("click", () => {
+  isRetry = true;
+  startRound(missed);
+});
+againButton.addEventListener("click", () => startQuiz(quizPalace));
+backButton.addEventListener("click", () => showQuizPart("quiz-picker"));
+stopButton.addEventListener("click", () => showQuizPart("quiz-picker"));
 
 // Draw everything once when the page loads.
 drawSpots();

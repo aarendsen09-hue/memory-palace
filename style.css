@@ -121,12 +121,12 @@ fieldset select,
   margin-top: 0.5rem;
 }
 
-#palace-list {
+.palace-list {
   padding: 0;
   list-style: none;
 }
 
-#palace-list li {
+.palace-list li {
   display: flex;
   flex-wrap: wrap;
   align-items: center;
@@ -136,7 +136,7 @@ fieldset select,
 }
 
 /* Let the name take up the spare space, which pushes the buttons to the right. */
-#palace-list span {
+.palace-list span {
   flex: 1;
   min-width: 10rem;
   overflow-wrap: anywhere;
@@ -156,4 +156,9 @@ fieldset select,
 #check-answer,
 #next-question {
   margin-top: 0.5rem;
+}
+
+#stop-quiz,
+#quiz-results button {
+  margin-top: 1rem;
 }
