@@ -36,6 +36,9 @@ const photoInput = document.querySelector("#photo-input");
 const photoMessage = document.querySelector("#photo-message");
 const photo = document.querySelector("#photo");
 
+// The current photo written as text, or "" if there isn't one.
+let photoData = "";
+
 // "change" fires when the user picks a file.
 photoInput.addEventListener("change", () => {
   // files is a list, even though we only allow one file.
@@ -47,6 +50,7 @@ photoInput.addEventListener("change", () => {
   }
 
   photo.classList.add("hidden");
+  photoData = "";
   photoMessage.textContent = "Loading your photo...";
 
   // A new photo needs new spots (see step 3 below).
@@ -59,7 +63,17 @@ photoInput.addEventListener("change", () => {
   const reader = new FileReader();
   reader.addEventListener("load", () => {
     // result is the whole picture written as one long piece of text.
-    photo.src = reader.result;
+    // Load it into an image that isn't on the page, so we can shrink it (step 6).
+    const original = new Image();
+    original.addEventListener("load", () => {
+      photoData = shrinkPhoto(original);
+      photo.src = photoData;
+    });
+    // This runs if the file isn't really a picture.
+    original.addEventListener("error", () => {
+      photoMessage.textContent = "That file can't be shown. Try a JPG or PNG photo.";
+    });
+    original.src = reader.result;
   });
   reader.addEventListener("error", () => {
     photoMessage.textContent = "That file couldn't be read. Please try again.";
@@ -67,16 +81,11 @@ photoInput.addEventListener("change", () => {
   reader.readAsDataURL(file);
 });
 
-// The <img> fires "load" if it can show the picture...
+// The <img> on the page fires "load" when its picture is ready to show.
 photo.addEventListener("load", () => {
   photo.classList.remove("hidden");
   photoMessage.textContent = "";
   spotControls.classList.remove("hidden");
-});
-
-// ...and "error" if it can't, for example if the file isn't really a picture.
-photo.addEventListener("error", () => {
-  photoMessage.textContent = "That file can't be shown. Try a JPG or PNG photo.";
 });
 
 // ----- Step 3: tap to place spots -----
@@ -216,6 +225,9 @@ function updateWordMessage() {
   // filter makes a new array with only the spots that pass the test.
   const completeCount = spots.filter(isComplete).length;
   wordMessage.textContent = `${completeCount} of ${MAX_SPOTS} words filled in.`;
+
+  // Something has changed, so an old "Saved" message is no longer true.
+  saveMessage.textContent = "";
 }
 
 // ----- Step 5: silly sentences -----
@@ -300,5 +312,179 @@ function createTemplatePicker(spot, onChange) {
   return picker;
 }
 
+// ----- Step 6: save and reopen palaces -----
+
+const MAX_PHOTO_SIZE = 1200; // The longest side of a saved photo, in pixels.
+const STORAGE_KEY = "memoryPalaces"; // The label our data is stored under.
+
+const newButton = document.querySelector("#new-palace");
+const noPalaces = document.querySelector("#no-palaces");
+const palaceList = document.querySelector("#palace-list");
+const nameInput = document.querySelector("#palace-name");
+const saveButton = document.querySelector("#save-palace");
+const saveMessage = document.querySelector("#save-message");
+
+// The id of the palace on the Build screen, or null if it was never saved.
+let currentId = null;
+
+// Draw the photo onto a smaller canvas and return that as text.
+// Browser storage is small, and phone photos are far too big for it.
+function shrinkPhoto(image) {
+  const longestSide = Math.max(image.naturalWidth, image.naturalHeight);
+  // Math.min stops small photos from being made bigger.
+  const scale = Math.min(1, MAX_PHOTO_SIZE / longestSide);
+
+  const canvas = document.createElement("canvas");
+  canvas.width = Math.round(image.naturalWidth * scale);
+  canvas.height = Math.round(image.naturalHeight * scale);
+
+  const pen = canvas.getContext("2d");
+  // JPEGs can't be see-through, so put white behind the picture.
+  pen.fillStyle = "#fff";
+  pen.fillRect(0, 0, canvas.width, canvas.height);
+  pen.drawImage(image, 0, 0, canvas.width, canvas.height);
+
+  return canvas.toDataURL("image/jpeg", 0.8); // 0.8 is the picture quality.
+}
+
+// localStorage only holds text. JSON.parse turns that text back into an array.
+// If nothing is stored yet we get null, so || gives us an empty array instead.
+function getPalaces() {
+  return JSON.parse(localStorage.getItem(STORAGE_KEY)) || [];
+}
+
+// JSON.stringify turns the array into text.
+function storePalaces(palaces) {
+  localStorage.setItem(STORAGE_KEY, JSON.stringify(palaces));
+}
+
+function savePalace() {
+  const palace = {
+    // Date.now() is the time in milliseconds, which works as a simple unique id.
+    id: currentId === null ? Date.now() : currentId,
+    name: nameInput.value.trim() || "Untitled palace",
+    photo: photoData,
+    spots: spots,
+  };
+
+  // Replace the old version if there is one. Otherwise add it to the end.
+  const palaces = getPalaces();
+  const index = palaces.findIndex((item) => item.id === palace.id);
+  if (index === -1) {
+    palaces.push(palace);
+  } else {
+    palaces[index] = palace;
+  }
+
+  // Storing fails with an error if the browser has run out of room.
+  try {
+    storePalaces(palaces);
+  } catch (error) {
+    saveMessage.textContent = "This couldn't be saved. Storage may be full, so try deleting an old palace.";
+    return;
+  }
+
+  currentId = palace.id;
+  nameInput.value = palace.name;
+  savedCopy = copyBuildScreen();
+  drawPalaceList();
+  saveMessage.textContent = `Saved "${palace.name}".`;
+}
+
+// Everything on the Build screen as one piece of text. Comparing it with
+// savedCopy tells us whether anything has changed since the last save.
+function copyBuildScreen() {
+  return JSON.stringify([nameInput.value, photoData, spots]);
+}
+
+let savedCopy = copyBuildScreen();
+
+// Ask before throwing away unsaved work. Returns true if it's okay to continue.
+function okToLeave() {
+  return copyBuildScreen() === savedCopy || confirm("You have unsaved changes. Leave without saving them?");
+}
+
+// Put a palace on the Build screen. A new palace is just an empty one.
+function fillBuildScreen(palace) {
+  currentId = palace.id;
+  nameInput.value = palace.name;
+  photoData = palace.photo;
+  spots = palace.spots;
+
+  photoInput.value = "";
+  photoMessage.textContent = "";
+  photo.classList.add("hidden");
+  spotControls.classList.add("hidden");
+  if (photoData !== "") {
+    photo.src = photoData; // The photo's "load" event then shows everything.
+  }
+
+  drawSpots();
+  savedCopy = copyBuildScreen();
+}
+
+function clearBuildScreen() {
+  fillBuildScreen({ id: null, name: "", photo: "", spots: [] });
+}
+
+function deletePalace(palace) {
+  if (!confirm(`Delete "${palace.name}"? This can't be undone.`)) {
+    return;
+  }
+
+  // Keep every palace except this one.
+  storePalaces(getPalaces().filter((item) => item.id !== palace.id));
+  if (palace.id === currentId) {
+    clearBuildScreen();
+  }
+  drawPalaceList();
+}
+
+function createButton(text, palace, onClick) {
+  const button = document.createElement("button");
+  button.type = "button";
+  button.textContent = text;
+  // Screen readers will say which palace the button is for.
+  button.setAttribute("aria-label", `${text} ${palace.name}`);
+  button.addEventListener("click", onClick);
+  return button;
+}
+
+// Make the Home screen match what is stored.
+function drawPalaceList() {
+  const palaces = getPalaces();
+  palaceList.innerHTML = "";
+  noPalaces.classList.toggle("hidden", palaces.length > 0);
+
+  palaces.forEach((palace) => {
+    const text = document.createElement("span");
+    const completeCount = palace.spots.filter(isComplete).length;
+    text.textContent = `${palace.name} (${completeCount} of ${MAX_SPOTS} words)`;
+
+    const openButton = createButton("Open", palace, () => {
+      if (okToLeave()) {
+        // Read it from storage again, in case it was saved since this list was drawn.
+        fillBuildScreen(getPalaces().find((item) => item.id === palace.id));
+        showScreen("build");
+      }
+    });
+    const deleteButton = createButton("Delete", palace, () => deletePalace(palace));
+
+    const item = document.createElement("li");
+    item.append(text, openButton, deleteButton);
+    palaceList.append(item);
+  });
+}
+
+saveButton.addEventListener("click", savePalace);
+nameInput.addEventListener("input", updateWordMessage);
+newButton.addEventListener("click", () => {
+  if (okToLeave()) {
+    clearBuildScreen();
+    showScreen("build");
+  }
+});
+
 // Draw everything once when the page loads.
 drawSpots();
+drawPalaceList();

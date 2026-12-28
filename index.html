@@ -23,7 +23,10 @@
   <main>
     <section id="home" class="screen">
       <h2>Your palaces</h2>
-      <p>Your saved palaces will appear here.</p>
+      <button type="button" id="new-palace">New palace</button>
+      <p id="no-palaces">You haven't saved any palaces yet.</p>
+      <!-- script.js adds one list item here for each saved palace. -->
+      <ul id="palace-list"></ul>
     </section>
 
     <section id="build" class="screen hidden">
@@ -47,6 +50,11 @@
         <p id="word-message" role="status"></p>
         <!-- script.js adds a group of three text boxes here for each spot. -->
         <div id="word-forms"></div>
+
+        <label for="palace-name">Palace name</label>
+        <input type="text" id="palace-name" autocomplete="off">
+        <button type="button" id="save-palace">Save palace</button>
+        <p id="save-message" role="status"></p>
       </div>
     </section>
 

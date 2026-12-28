@@ -98,7 +98,8 @@ fieldset label {
 }
 
 fieldset input,
-fieldset select {
+fieldset select,
+#palace-name {
   display: block;
   width: 100%;
   padding: 0.5rem;
@@ -111,5 +112,30 @@ fieldset select {
   background: #eef4f9;
   border-radius: 6px;
   /* Let very long words wrap instead of running off the page. */
+  overflow-wrap: anywhere;
+}
+
+#save-palace {
+  margin-top: 0.5rem;
+}
+
+#palace-list {
+  padding: 0;
+  list-style: none;
+}
+
+#palace-list li {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.5rem;
+  padding: 0.75rem 0;
+  border-bottom: 1px solid #ccc;
+}
+
+/* Let the name take up the spare space, which pushes the buttons to the right. */
+#palace-list span {
+  flex: 1;
+  min-width: 10rem;
   overflow-wrap: anywhere;
 }
