@@ -31,6 +31,19 @@
 
     <section id="build" class="screen hidden">
       <h2>Build a palace</h2>
+
+      <!-- script.js hides this once a palace has been saved. -->
+      <div id="first-tips" class="tips">
+        <h3>Your first palace</h3>
+        <ol>
+          <li>Choose a photo of a place you know well, like your bedroom.</li>
+          <li>Tap about 5 things in it, such as a lamp or a chair.</li>
+          <li>Give each one a word, and make a silly sentence about it.</li>
+          <li>Save it, then quiz yourself.</li>
+        </ol>
+        <button type="button" id="open-help">Read the full guide</button>
+      </div>
+
       <label for="photo-input">Choose a photo of a place you know well</label>
       <input type="file" id="photo-input" accept="image/*">
 
@@ -48,6 +61,7 @@
         <p id="spot-message" role="status"></p>
         <button type="button" id="undo-spot">Undo last spot</button>
         <p id="word-message" role="status"></p>
+        <p class="tips"><strong>Filling in the blanks:</strong> pick things that sound like your word or remind you of it. A person or memory only you would know is even better.</p>
         <!-- script.js adds a group of three text boxes here for each spot. -->
         <div id="word-forms"></div>
 
@@ -109,7 +123,38 @@
     </section>
     <section id="help" class="screen hidden">
       <h2>User Help</h2>
-      <p>Click here if you need help!</p>
+      <p>A memory palace is a place you know well, with something to remember at each spot. To remember it all, you picture the place and look around.</p>
+
+      <h3>How to build one</h3>
+      <ol>
+        <li>On the Home screen, click <strong>New palace</strong> and choose a photo of a place you know well.</li>
+        <li>Tap things that are easy to tell apart, like a lamp, a door and a chair. Start with about 5.</li>
+        <li>For each spot, type what's there, your word and what it means.</li>
+        <li>Pick a sentence style and fill in the two blanks.</li>
+        <li>Close your eyes and picture each sentence happening at its spot.</li>
+        <li>Save your palace, then quiz yourself.</li>
+      </ol>
+
+      <h3>How to fill in the blanks</h3>
+      <p>The blanks connect your word to its meaning. Choose things that do at least one of these:</p>
+      <ul>
+        <li><strong>Sound like the word.</strong> "Mighty condor" sounds a bit like "mitochondria".</li>
+        <li><strong>Remind you of the meaning.</strong> Lifting weights fits "powerhouse of the cell".</li>
+        <li><strong>Mean something only to you.</strong> A friend, a teacher or a very specific memory is even better, if it reminds you of the word or its meaning.</li>
+      </ul>
+      <p>Put together, that could be:</p>
+      <p class="sentence">By the lamp, a mighty condor is lifting weights and shouting "mitochondria means powerhouse of the cell!"</p>
+      <p>Be as random and funny as you can. Strange pictures stand out, so they're easier to remember than ordinary ones.</p>
+
+      <h3>How to practice</h3>
+      <ul>
+        <li>In the quiz, look at the lit-up spot and picture what was happening there. That should lead you to the word.</li>
+        <li>If you keep missing a word, open the palace and make its sentence stranger or more personal.</li>
+        <li>Quiz yourself again tomorrow, and again a few days later. Spreading out your practice helps you remember for longer.</li>
+      </ul>
+
+      <h3>Good to know</h3>
+      <p>Your palaces are saved only in this browser, on this device. Clearing your browser's data deletes them.</p>
     </section>
   </main>
 </body>

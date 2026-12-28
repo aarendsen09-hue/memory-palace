@@ -208,3 +208,27 @@ fieldset select,
 #quiz-results button {
   margin-top: 1rem;
 }
+
+.tips {
+  padding: 1rem;
+  background: #fff;
+  border-left: 4px solid var(--coral);
+  border-radius: 6px;
+}
+
+#first-tips {
+  margin-bottom: 1.5rem;
+}
+
+#first-tips h3 {
+  margin-top: 0;
+}
+
+li + li {
+  margin-top: 0.25rem;
+}
+
+/* The rows in the palace lists have their own spacing. */
+.palace-list li + li {
+  margin-top: 0;
+}

@@ -468,6 +468,7 @@ function drawPalaceList() {
   const palaces = getPalaces();
   palaceList.innerHTML = "";
   noPalaces.classList.toggle("hidden", palaces.length > 0);
+  firstTips.classList.toggle("hidden", palaces.length > 0); // Beginner tips (step 10).
 
   palaces.forEach((palace) => {
     const text = document.createElement("span");
@@ -729,6 +730,14 @@ retryButton.addEventListener("click", () => {
 againButton.addEventListener("click", () => startQuiz(quizPalace));
 backButton.addEventListener("click", () => showQuizPart("quiz-picker"));
 stopButton.addEventListener("click", () => showQuizPart("quiz-picker"));
+
+// ----- Step 10: help for beginners -----
+// The guide itself is in index.html, because it never changes.
+
+const firstTips = document.querySelector("#first-tips");
+const helpButton = document.querySelector("#open-help");
+
+helpButton.addEventListener("click", () => showScreen("help"));
 
 // Draw everything once when the page loads.
 drawSpots();
